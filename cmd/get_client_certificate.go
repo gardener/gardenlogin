@@ -649,10 +649,14 @@ func clusterNameFromConfigForCluster(config api.Config, cluster *clientauthentic
 		return "", fmt.Errorf("invalid configured certificate authority data: %w", err)
 	}
 
+	serverMatched := false
+
 	for name, c := range config.Clusters {
 		if cluster.Server != c.Server {
 			continue
 		}
+
+		serverMatched = true
 
 		authoritativeCAs, err := parseCertificateFingerprints(c.CertificateAuthorityData)
 		if err != nil {
@@ -664,7 +668,11 @@ func clusterNameFromConfigForCluster(config api.Config, cluster *clientauthentic
 		}
 	}
 
-	return "", fmt.Errorf("no matching cluster found for server and certificate authority data")
+	if serverMatched {
+		return "", fmt.Errorf("your kubeconfig’s CA certificates don’t match those currently listed by Gardener for this Shoot. Make sure you have the latest Shoot kubeconfig and try again")
+	}
+
+	return "", fmt.Errorf("no matching Shoot endpoint found for server %s. Check that you’re using the correct, up-to-date Shoot kubeconfig", cluster.Server)
 }
 
 func userNameFromConfigForClusterName(config api.Config, clusterName string) (string, error) {

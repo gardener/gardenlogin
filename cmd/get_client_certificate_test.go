@@ -617,7 +617,7 @@ var _ = Describe("GetClientCertificate", func() {
 			Expect(cmd.ParseFlags([]string{"--expiration-seconds=42"})).To(Succeed())
 			err = cmd.Execute()
 			Expect(err).To(HaveOccurred())
-			Expect(err.Error()).To(ContainSubstring("no matching cluster found for server and certificate authority data"))
+			Expect(err.Error()).To(ContainSubstring("your kubeconfig’s CA certificates don’t match those currently listed by Gardener for this Shoot"))
 			Expect(f.store.findByKeyCalls).To(Equal(1))
 		})
 	})
@@ -663,6 +663,26 @@ var _ = Describe("GetClientCertificate", func() {
 			AfterEach(func() {
 				Expect(os.Unsetenv("KUBERNETES_EXEC_INFO")).To(Succeed())
 			})
+
+			DescribeTable("Should distinguish unknown servers from CA mismatches",
+				func(server string, expectedError string) {
+					v1ExecCredential.Spec.Cluster.Server = server
+					v1ExecCredential.Spec.Cluster.CertificateAuthorityData = generateCaCert().CertificatePEM
+					execInfo, err := json.Marshal(&v1ExecCredential)
+					Expect(err).ToNot(HaveOccurred())
+					Expect(os.Setenv("KUBERNETES_EXEC_INFO", string(execInfo))).To(Succeed())
+
+					f.restClient = restClient
+
+					Expect(cmd.ParseFlags([]string{"--expiration-seconds=42"})).To(Succeed())
+					Expect(cmd.Execute()).To(MatchError(ContainSubstring(expectedError)))
+					Expect(out.String()).To(BeEmpty())
+				},
+				Entry("reports an unknown server even when the CA also differs", "https://api.unknown.myproject.foo",
+					"no matching Shoot endpoint found for server https://api.unknown.myproject.foo. Check that you’re using the correct, up-to-date Shoot kubeconfig."),
+				Entry("explains how to recover from a CA mismatch", "https://api.mycluster.myproject.foo",
+					"your kubeconfig’s CA certificates don’t match those currently listed by Gardener for this Shoot. Make sure you have the latest Shoot kubeconfig and try again."),
+			)
 
 			DescribeTable("Should return cached client certificate",
 				func(version string, accessLevel string, execCredential interface{}) {
@@ -758,7 +778,7 @@ var _ = Describe("GetClientCertificate", func() {
 
 				f.clock.fakeTime = expirationTime
 				output, err = runCommand()
-				Expect(err).To(MatchError(ContainSubstring("no matching cluster found for server and certificate authority data")))
+				Expect(err).To(MatchError(ContainSubstring("your kubeconfig’s CA certificates don’t match those currently listed by Gardener for this Shoot")))
 				Expect(output).To(BeEmpty())
 				Expect(requestCount).To(Equal(1))
 			})
@@ -865,6 +885,7 @@ var _ = Describe("GetClientCertificate", func() {
 					Entry("rejects an unknown CA", []string{"unknown"}, []string{"old", "new"}, false),
 					Entry("rejects a bundle containing an additional unknown CA", []string{"old", "unknown"}, []string{"old", "new"}, false),
 					Entry("rejects the old CA after rotation", []string{"old"}, []string{"new"}, false),
+					Entry("rejects a bundle that still contains the retired CA", []string{"old", "new"}, []string{"new"}, false),
 				)
 			})
 
