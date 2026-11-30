@@ -679,9 +679,9 @@ var _ = Describe("GetClientCertificate", func() {
 					Expect(out.String()).To(BeEmpty())
 				},
 				Entry("reports an unknown server even when the CA also differs", "https://api.unknown.myproject.foo",
-					"no matching Shoot endpoint found for server https://api.unknown.myproject.foo. Check that you’re using the correct, up-to-date Shoot kubeconfig."),
+					"no matching Shoot endpoint found for server https://api.unknown.myproject.foo. Check that you’re using the correct, up-to-date Shoot kubeconfig"),
 				Entry("explains how to recover from a CA mismatch", "https://api.mycluster.myproject.foo",
-					"your kubeconfig’s CA certificates don’t match those currently listed by Gardener for this Shoot. Make sure you have the latest Shoot kubeconfig and try again."),
+					"your kubeconfig’s CA certificates don’t match those currently listed by Gardener for this Shoot. Make sure you have the latest Shoot kubeconfig and try again"),
 			)
 
 			DescribeTable("Should return cached client certificate",
