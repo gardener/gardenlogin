@@ -1,6 +1,6 @@
 module github.com/gardener/gardenlogin
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/gardener/gardener v1.156.0
