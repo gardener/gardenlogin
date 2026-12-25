@@ -3,7 +3,7 @@ module github.com/gardener/gardenlogin
 go 1.27.4
 
 require (
-	github.com/gardener/gardener v1.156.0
+	github.com/gardener/gardener v1.156.1
 	github.com/gardener/gardener/pkg/apis v1.156.1
 	github.com/iancoleman/strcase v0.3.0
 	github.com/mitchellh/go-homedir v1.1.0
@@ -103,9 +103,9 @@ require (
 	k8s.io/apiextensions-apiserver v0.37.4 // indirect
 	k8s.io/apiserver v0.37.4 // indirect
 	k8s.io/autoscaler/vertical-pod-autoscaler v1.8.1 // indirect
-	k8s.io/kube-aggregator v0.37.2 // indirect
+	k8s.io/kube-aggregator v0.37.4 // indirect
 	k8s.io/kube-openapi v0.0.0-20260821135717-be32def86098 // indirect
-	k8s.io/kubelet v0.37.2 // indirect
+	k8s.io/kubelet v0.37.4 // indirect
 	sigs.k8s.io/controller-runtime v0.25.3 // indirect
 	sigs.k8s.io/json v0.0.0-20260909141634-11ed52e25bc5 // indirect
 	sigs.k8s.io/randfill v1.0.0 // indirect
