@@ -57,7 +57,7 @@ jobs:
       - name: Get token for gardener-github-pkg-mngr app
         if: ${{ inputs.dry_run == false }}
         id: gardener-github-workflows
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510   # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e   # v3.5.0
         with:
           client-id:   ${{ secrets.GARDENER_GITHUB_WORKFLOW_PKG_MNGR_CLIENT_ID }}
           private-key: ${{ secrets.GARDENER_GITHUB_WORKFLOW_PKG_MNGR_APP_PRIVATE_KEY }}
@@ -67,10 +67,10 @@ jobs:
             chocolatey-packages
           permission-contents: write
 
-      - uses: gardener/cc-utils/.github/actions/trusted-checkout@00522ef3e8504bc7be46394a239a390f112336f6 # 1.2883.0
+      - uses: gardener/cc-utils/.github/actions/trusted-checkout@c727fb89026532bf999bb5b1fe0588270e74bc55 # 1.2897.0
       - name: download-component-descriptor-artifact
         if: ${{ inputs.component-descriptor-artifact != '' }}
-        uses: gardener/cc-utils/.github/actions/download-artifact@00522ef3e8504bc7be46394a239a390f112336f6 # 1.2883.0
+        uses: gardener/cc-utils/.github/actions/download-artifact@c727fb89026532bf999bb5b1fe0588270e74bc55 # 1.2897.0
         with:
           name: ${{ inputs.component-descriptor-artifact }}
           path: /tmp/cd-artifact
